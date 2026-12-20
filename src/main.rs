@@ -60,13 +60,10 @@ fn run_repl() -> Result<()> {
             continue;
         };
         match cmd.trim() {
-            "fen" => {
-                position = Position::from_fen(args).unwrap_or_else(|e| {
-                    println!("{e}");
-                    Position::start_pos()
-                });
-                print!("{position}");
-            }
+            "fen" => Position::from_fen(args).map_or_else(
+                |e| println!("{e}"),
+                |p| { position = p; print!("{position}") }
+            ),
             "m" => todo!("repl move"),
             "perft" => todo!("repl perft"),
             "search" => todo!("repl search"),

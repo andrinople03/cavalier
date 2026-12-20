@@ -146,7 +146,6 @@ mod tests {
 
     #[test]
     fn from_str_case_sensitive() {
-        // À ajuster selon ton choix : si tu acceptes "E4", inverse les deux.
         assert!(Square::from_str("e4").is_ok());
         assert!(Square::from_str("E4").is_err());
     }
