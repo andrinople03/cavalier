@@ -62,7 +62,10 @@ fn run_repl() -> Result<()> {
         match cmd.trim() {
             "fen" => Position::from_fen(args).map_or_else(
                 |e| println!("{e}"),
-                |p| { position = p; print!("{position}") }
+                |p| {
+                    position = p;
+                    print!("{position}");
+                },
             ),
             "m" => todo!("repl move"),
             "perft" => todo!("repl perft"),
