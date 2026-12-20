@@ -13,7 +13,6 @@ pub struct Position {
     castling_rights: CastlingRights,
     ep_target: Option<Square>,
     halfmove_clock: u8,
-    fullmove_counter: u16,
 }
 
 #[allow(clippy::struct_excessive_bools)] // Isn't a state machine
@@ -68,16 +67,12 @@ impl Position {
         let Some(halfmove_clock) = fields[4].parse::<u8>().ok() else {
             return Err(Error::Fen("couldn't parse halfmove clock".into()));
         };
-        let Some(fullmove_counter) = fields[5].parse::<u16>().ok() else {
-            return Err(Error::Fen("couldn't parse halfmove clock".into()));
-        };
         Ok(Self {
             board,
             to_move,
             castling_rights,
             ep_target,
             halfmove_clock,
-            fullmove_counter,
         })
     }
 }
