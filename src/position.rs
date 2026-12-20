@@ -26,6 +26,12 @@ struct CastlingRights {
 }
 
 impl Position {
+    #[allow(clippy::missing_panics_doc)] // Won't panic unless Self::from_fen is broken
+    #[must_use]
+    pub fn start_pos() -> Self {
+        Self::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1").unwrap()
+    }
+
     pub fn from_fen(fen_string: &str) -> Result<Self> {
         let fields: Vec<&str> = fen_string.split(' ').collect();
         if fields.len() != 6 {
@@ -74,12 +80,6 @@ impl Position {
             fullmove_counter,
         })
     }
-
-    #[allow(clippy::missing_panics_doc)] // Won't panic unless Self::from_fen is broken
-    #[must_use]
-    pub fn start_pos() -> Self {
-        Self::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1").unwrap()
-    }
 }
 
 fn parse_fen_pieces(s: &str) -> Result<[Option<Piece>; 64]> {
@@ -96,18 +96,18 @@ fn parse_fen_pieces(s: &str) -> Result<[Option<Piece>; 64]> {
         for c in r.chars() {
             let mut increment = 1;
             match c {
-                'K' => board[i] = Some(Piece { kind: King, color: White }),
-                'k' => board[i] = Some(Piece { kind: King, color: Black }),
-                'Q' => board[i] = Some(Piece { kind: Queen, color: White }),
-                'q' => board[i] = Some(Piece { kind: Queen, color: Black }),
-                'R' => board[i] = Some(Piece { kind: Rook, color: White }),
-                'r' => board[i] = Some(Piece { kind: Rook, color: Black }),
-                'B' => board[i] = Some(Piece { kind: Bishop, color: White }),
-                'b' => board[i] = Some(Piece { kind: Bishop, color: Black }),
-                'N' => board[i] = Some(Piece { kind: Knight, color: White }),
-                'n' => board[i] = Some(Piece { kind: Knight, color: Black }),
-                'P' => board[i] = Some(Piece { kind: Pawn, color: White }),
-                'p' => board[i] = Some(Piece { kind: Pawn, color: Black }),
+                'K' => board[i] = Some(Piece::WK),
+                'k' => board[i] = Some(Piece::BK),
+                'Q' => board[i] = Some(Piece::WQ),
+                'q' => board[i] = Some(Piece::BQ),
+                'R' => board[i] = Some(Piece::WR),
+                'r' => board[i] = Some(Piece::BR),
+                'B' => board[i] = Some(Piece::WB),
+                'b' => board[i] = Some(Piece::BB),
+                'N' => board[i] = Some(Piece::WN),
+                'n' => board[i] = Some(Piece::BN),
+                'P' => board[i] = Some(Piece::WP),
+                'p' => board[i] = Some(Piece::BP),
                 _ => match c.to_digit(10) {
                     Some(n) if n <= 8 => {
                         increment = n as usize;
@@ -138,10 +138,10 @@ impl Display for Position {
             let c = conditional!((i-(i/8)%2)%2 == 0 ? "135" : "95");
             write!(f, "\x1b[48;2;{c};{c};{c}m \x1b[1m")?;
             // Transforming index so we print row 8 first
-            if let Some(Piece { kind: k, color: c }) = self.board[8 * (7 - i / 8) + i % 8] {
-                let ansi_piece_color = conditional!(c == White ? "\x1b[37m" : "\x1b[30m");
+            if let Some(p) = self.board[8 * (7 - i / 8) + i % 8] {
+                let ansi_piece_color = conditional!(p.color() == White ? "\x1b[37m" : "\x1b[30m");
                 write!(f, "{ansi_piece_color}")?;
-                match k {
+                match p.kind() {
                     King => write!(f, "K ")?,
                     Queen => write!(f, "Q ")?,
                     Rook => write!(f, "R ")?,

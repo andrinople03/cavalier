@@ -29,9 +29,41 @@ impl FromStr for Square {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Piece {
-    pub kind: Kind,
-    pub color: Color,
+pub enum Piece {
+    WK,
+    WQ,
+    WR,
+    WB,
+    WN,
+    WP,
+    BK,
+    BQ,
+    BR,
+    BB,
+    BN,
+    BP,
+}
+
+impl Piece {
+    #[must_use]
+    pub fn kind(&self) -> Kind {
+        match self {
+            Piece::WK | Piece::BK => Kind::King,
+            Piece::WQ | Piece::BQ => Kind::Queen,
+            Piece::WR | Piece::BR => Kind::Rook,
+            Piece::WB | Piece::BB => Kind::Bishop,
+            Piece::WN | Piece::BN => Kind::Knight,
+            Piece::WP | Piece::BP => Kind::Pawn,
+        }
+    }
+
+    #[must_use]
+    pub fn color(&self) -> Color {
+        match self {
+            Piece::WK | Piece::WQ | Piece::WR | Piece::WB | Piece::WN | Piece::WP => Color::White,
+            Piece::BK | Piece::BQ | Piece::BR | Piece::BB | Piece::BN | Piece::BP => Color::Black,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

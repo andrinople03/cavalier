@@ -48,6 +48,7 @@ fn run_repl() -> Result<()> {
             }
             "db" => {
                 println!("{position:?}");
+                println!("{}", size_of::<Position>());
                 continue;
             }
             "eval" => todo!("repl eval"),
