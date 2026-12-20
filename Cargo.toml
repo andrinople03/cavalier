@@ -1,0 +1,17 @@
+[package]
+name = "cavalier"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+repository = "https://none-for-now"
+
+[lints.clippy]
+pedantic = "warn"
+missing_errors_doc = { level = "allow", priority = 1}
+
+[dependencies]
+anyhow = "1.0.105"
+conditional = "0.1.1"
+thiserror = "2.0.21"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
