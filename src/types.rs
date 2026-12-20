@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use crate::error::{Error, Result};
 
-#[derive(Debug)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Move {
     pub from: Square,
     pub to: Square,
@@ -23,7 +23,7 @@ impl Square {
 
 impl FromStr for Square {
     type Err = Error;
-    fn from_str(s: &str) -> std::prelude::v1::Result<Self, Self::Err> {
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
         todo!("square from str");
     }
 }

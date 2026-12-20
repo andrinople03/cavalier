@@ -1,10 +1,11 @@
 use std::{fmt::Display, str::FromStr};
 
-use conditional::conditional;
-
 use crate::error::{Error, Result};
-#[allow(clippy::enum_glob_use, clippy::wildcard_imports)] // No possible namespace conflict
-use crate::types::{Color::*, Kind::*, *};
+use crate::types::{
+    Color,
+    Color::{Black, White},
+    Kind, Piece, Square,
+};
 
 #[derive(Debug, Clone, Copy)]
 pub struct Position {
@@ -25,10 +26,10 @@ struct CastlingRights {
 }
 
 impl Position {
-    #[allow(clippy::missing_panics_doc)] // Won't panic unless Self::from_fen is broken
     #[must_use]
     pub fn start_pos() -> Self {
-        Self::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1").unwrap()
+        Self::from_fen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
+            .expect("startpos FEN must be valid")
     }
 
     pub fn from_fen(fen_string: &str) -> Result<Self> {
@@ -64,9 +65,9 @@ impl Position {
             "-" => None,
             t => Some(Square::from_str(t)?),
         };
-        let Some(halfmove_clock) = fields[4].parse::<u8>().ok() else {
-            return Err(Error::Fen("couldn't parse halfmove clock".into()));
-        };
+        let halfmove_clock = fields[4]
+            .parse::<u8>()
+            .map_err(|_| Error::Fen("couldn't parse halfmove clock".into()))?;
         Ok(Self {
             board,
             to_move,
@@ -130,19 +131,19 @@ impl Display for Position {
             if i % 8 == 0 {
                 write!(f, " {} ", 8 - i / 8)?;
             }
-            let c = conditional!((i-(i/8)%2)%2 == 0 ? "135" : "95");
+            let c = if (i - (i / 8) % 2) % 2 == 0 { "135" } else { "95" };
             write!(f, "\x1b[48;2;{c};{c};{c}m \x1b[1m")?;
             // Transforming index so we print row 8 first
             if let Some(p) = self.board[8 * (7 - i / 8) + i % 8] {
-                let ansi_piece_color = conditional!(p.color() == White ? "\x1b[37m" : "\x1b[30m");
+                let ansi_piece_color = if p.color() == White { "\x1b[37m" } else { "\x1b[30m" };
                 write!(f, "{ansi_piece_color}")?;
                 match p.kind() {
-                    King => write!(f, "K ")?,
-                    Queen => write!(f, "Q ")?,
-                    Rook => write!(f, "R ")?,
-                    Bishop => write!(f, "B ")?,
-                    Knight => write!(f, "N ")?,
-                    Pawn => write!(f, "p ")?,
+                    Kind::King => write!(f, "K ")?,
+                    Kind::Queen => write!(f, "Q ")?,
+                    Kind::Rook => write!(f, "R ")?,
+                    Kind::Bishop => write!(f, "B ")?,
+                    Kind::Knight => write!(f, "N ")?,
+                    Kind::Pawn => write!(f, "p ")?,
                 }
             } else {
                 write!(f, "  ")?;
